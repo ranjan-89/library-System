@@ -1,0 +1,90 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Delete Book - Library System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Delete Book</h4>
+            </div>
+            <div class="card-body">
+                <p class="lead">Are you sure you want to delete the book <strong>{{ book.title }}</strong> by {{ book.author.name }}?</p>
+                
+                {% if book.borrow_records.exists %}
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">Warning!</h5>
+                        <p class="mb-0">
+                            This book has <strong>{{ book.borrow_records.count }}</strong> borrow record{{ book.borrow_records.count|pluralize }}. 
+                            Deleting this book will also delete all its borrow records.
+                        </p>
+                    </div>
+                    
+                    {% with active_borrows=book.borrow_records.filter|filter:return_date__isnull=True %}
+                        {% if active_borrows.exists %}
+                            <div class="alert alert-danger">
+                                <h5 class="alert-heading">Active Borrowing!</h5>
+                                <p class="mb-0">
+                                    This book is currently borrowed by <strong>{{ active_borrows.first.user_name }}</strong> 
+                                    since {{ active_borrows.first.borrow_date|date:"F j, Y" }}.
+                                </p>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                {% else %}
+                    <div class="alert alert-info">
+                        This book has no borrow records.
+                    </div>
+                {% endif %}
+                
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Book Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-3">Title</dt>
+                            <dd class="col-sm-9">{{ book.title }}</dd>
+                            
+                            <dt class="col-sm-3">Author</dt>
+                            <dd class="col-sm-9">
+                                <a href="{% url 'library:author-detail' book.author.pk %}" class="text-decoration-none">
+                                    {{ book.author.name }}
+                                </a>
+                            </dd>
+                            
+                            <dt class="col-sm-3">Genre</dt>
+                            <dd class="col-sm-9">{{ book.get_genre_display }}</dd>
+                            
+                            <dt class="col-sm-3">Published</dt>
+                            <dd class="col-sm-9">{{ book.published_date|date:"F j, Y" }}</dd>
+                            
+                            <dt class="col-sm-3">Status</dt>
+                            <dd class="col-sm-9">
+                                {% if book.is_available %}
+                                    <span class="badge bg-success">Available</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Borrowed</span>
+                                {% endif %}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'library:book-detail' book.pk %}" class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Delete Book
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

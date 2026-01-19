@@ -1,0 +1,130 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Borrow Record #{{ borrowrecord.id }} - Library System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>Borrow Record #{{ borrowrecord.id }}</h2>
+        <p class="text-muted">{{ borrowrecord.book.title }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="btn-group" role="group">
+            <a href="{% url 'library:borrow-update' borrowrecord.pk %}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+            <a href="{% url 'library:borrow-delete' borrowrecord.pk %}" class="btn btn-outline-danger">
+                <i class="bi bi-trash"></i> Delete
+            </a>
+            {% if not borrowrecord.return_date %}
+                <a href="{% url 'library:borrow-return' borrowrecord.pk %}" class="btn btn-outline-success">
+                    <i class="bi bi-check-circle"></i> Mark as Returned
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Borrowing Information</h5>
+            </div>
+            <div class="card-body">
+                <dl class="mb-0">
+                    <dt>Borrower Name</dt>
+                    <dd>{{ borrowrecord.user_name }}</dd>
+                    
+                    <dt class="mt-3">Book</dt>
+                    <dd>
+                        <a href="{% url 'library:book-detail' borrowrecord.book.pk %}" class="text-decoration-none">
+                            {{ borrowrecord.book.title }}
+                        </a>
+                        <div class="text-muted small">by {{ borrowrecord.book.author.name }}</div>
+                    </dd>
+                    
+                    <dt class="mt-3">Borrow Date</dt>
+                    <dd>{{ borrowrecord.borrow_date|date:"F j, Y" }}</dd>
+                    
+                    <dt class="mt-3">Status</dt>
+                    <dd>
+                        {% if borrowrecord.return_date %}
+                            <span class="badge bg-success">Returned on {{ borrowrecord.return_date|date:"M j, Y" }}</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Currently Borrowed</span>
+                        {% endif %}
+                    </dd>
+                    
+                    {% if borrowrecord.return_date %}
+                        <dt class="mt-3">Borrowing Period</dt>
+                        <dd>{{ borrowrecord.borrow_date|timesince:borrowrecord.return_date }}</dd>
+                    {% else %}
+                        <dt class="mt-3">Days Borrowed</dt>
+                        <dd>{{ borrowrecord.borrow_date|timesince }}</dd>
+                    {% endif %}
+                    
+                    <dt class="mt-3">Record Created</dt>
+                    <dd>{{ borrowrecord.created_at|date:"F j, Y \a\t g:i A" }}</dd>
+                    
+                    {% if borrowrecord.updated_at != borrowrecord.created_at %}
+                        <dt class="mt-3">Last Updated</dt>
+                        <dd>{{ borrowrecord.updated_at|date:"F j, Y \a\t g:i A" }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Book Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex mb-3">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="width: 100px; height: 150px; border: 1px solid #dee2e6;">
+                            <i class="bi bi-book" style="font-size: 3rem; color: #6c757d;"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h5>{{ borrowrecord.book.title }}</h5>
+                        <p class="text-muted mb-1">by {{ borrowrecord.book.author.name }}</p>
+                        <p class="mb-1">
+                            <span class="badge bg-secondary">{{ borrowrecord.book.get_genre_display }}</span>
+                        </p>
+                        <p class="mb-1 small text-muted">
+                            Published: {{ borrowrecord.book.published_date|date:"Y" }}
+                        </p>
+                        <p class="mb-0">
+                            {% if borrowrecord.book.is_available %}
+                                <span class="badge bg-success">Available</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Borrowed</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <a href="{% url 'library:book-detail' borrowrecord.book.pk %}" class="btn btn-outline-primary">
+                        <i class="bi bi-book"></i> View Book Details
+                    </a>
+                    {% if borrowrecord.book.author %}
+                        <a href="{% url 'library:author-detail' borrowrecord.book.author.pk %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-person"></i> View Author
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'library:borrow-list' %}" class="text-decoration-none">
+        <i class="bi bi-arrow-left"></i> Back to Borrow Records
+    </a>
+</div>
+{% endblock %}

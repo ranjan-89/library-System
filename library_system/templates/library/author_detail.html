@@ -1,0 +1,93 @@
+{% extends 'library/base.html' %}
+
+{% block title %}{{ author.name }} - Library System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>{{ author.name }}</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="btn-group" role="group">
+            <a href="{% url 'library:author-update' author.pk %}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+            <a href="{% url 'library:author-delete' author.pk %}" class="btn btn-outline-danger">
+                <i class="bi bi-trash"></i> Delete
+            </a>
+            <a href="{% url 'library:book-add' %}?author={{ author.pk }}" class="btn btn-outline-success">
+                <i class="bi bi-plus-circle"></i> Add Book
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Author Information</h5>
+            </div>
+            <div class="card-body">
+                <dl class="mb-0">
+                    <dt>Email</dt>
+                    <dd>{{ author.email|default:"-" }}</dd>
+                    
+                    <dt class="mt-2">Biography</dt>
+                    <dd>{{ author.bio|linebreaksbr|default:"No biography available." }}</dd>
+                    
+                    <dt class="mt-2">Total Books</dt>
+                    <dd>{{ author.books.count }}</dd>
+                    
+                    <dt class="mt-2">Member Since</dt>
+                    <dd>{{ author.created_at|date:"F j, Y" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Books by {{ author.name }}</h5>
+                <span class="badge bg-primary rounded-pill">{{ author.books.count }}</span>
+            </div>
+            <div class="card-body p-0">
+                {% if author.books.exists %}
+                    <div class="list-group list-group-flush">
+                        {% for book in author.books.all %}
+                            <a href="{% url 'library:book-detail' book.pk %}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ book.title }}</h6>
+                                    <small class="text-muted">{{ book.published_date|date:"Y" }}</small>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">{{ book.get_genre_display }}</small>
+                                    {% with available=book.is_available %}
+                                        <span class="badge {% if available %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                            {% if available %}Available{% else %}Borrowed{% endif %}
+                                        </span>
+                                    {% endwith %}
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center p-4">
+                        <p class="text-muted mb-0">No books found for this author.</p>
+                        <a href="{% url 'library:book-add' %}?author={{ author.pk }}" class="btn btn-sm btn-outline-primary mt-2">
+                            <i class="bi bi-plus-circle"></i> Add First Book
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'library:author-list' %}" class="text-decoration-none">
+        <i class="bi bi-arrow-left"></i> Back to Authors
+    </a>
+</div>
+{% endblock %}

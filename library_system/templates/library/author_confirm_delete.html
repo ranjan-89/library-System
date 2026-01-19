@@ -1,0 +1,60 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Delete Author - Library System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Delete Author</h4>
+            </div>
+            <div class="card-body">
+                <p class="lead">Are you sure you want to delete the author <strong>{{ author.name }}</strong>?</p>
+                
+                {% if author.books.exists %}
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">Warning!</h5>
+                        <p class="mb-0">
+                            This author has <strong>{{ author.books.count }}</strong> book{{ author.books.count|pluralize }} associated with them. 
+                            Deleting this author will also delete all their books and related borrow records.
+                        </p>
+                    </div>
+                    
+                    <div class="card border-danger mb-4">
+                        <div class="card-header bg-danger bg-opacity-10">
+                            <h5 class="mb-0">Books that will be deleted:</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="mb-0">
+                                {% for book in author.books.all|slice:":5" %}
+                                    <li>{{ book.title }}</li>
+                                {% endfor %}
+                                {% if author.books.count > 5 %}
+                                    <li>...and {{ author.books.count|add:"-5" }} more</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        This author has no books associated with them.
+                    </div>
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'library:author-detail' author.pk %}" class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Delete Author
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
